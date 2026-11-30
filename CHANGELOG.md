@@ -1,4 +1,8 @@
 ## 0.38.0 (Unreleased)
+### :information_source: **Notes**
+
+* provider: revert the CloudAvenue SDK v2 migration from `main`, keeping the baseline on SDK v1 (`cloudavenue-sdk-go` + `govcd`). The SDK v2 migration now lives exclusively on the `v2` branch. No user-facing behavior change. (GH-1328)
+
 ## 0.37.2 (November 17, 2026)
 
 ### :tada: **Improvements**
