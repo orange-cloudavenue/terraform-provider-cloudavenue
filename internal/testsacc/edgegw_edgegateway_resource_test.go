@@ -178,6 +178,14 @@ func (r *EdgeGatewayResource) Tests(_ context.Context) map[testsacc.TestName]fun
 						ImportState:          true,
 						ImportStateVerify:    true,
 					},
+					// * Import by the gateway URN: ImportStateVerify compares the
+					// imported state against the state created above, whose `name`
+					// is the gateway name. A URN leaking into `name` fails the step.
+					{
+						ImportStateIDBuilder: []string{"id"},
+						ImportState:          true,
+						ImportStateVerify:    true,
+					},
 				},
 			}
 		},
