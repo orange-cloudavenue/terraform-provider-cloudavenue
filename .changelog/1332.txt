@@ -1,0 +1,3 @@
+```release-note:bug
+`resource/cloudavenue_edgegateway` - Fix the `name` attribute keeping the edge gateway URN when the resource is imported by URN, and reconcile `name` with the API on read.
+```
