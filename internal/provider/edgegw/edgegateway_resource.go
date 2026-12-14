@@ -689,6 +689,19 @@ func (r *edgeGatewayResource) Delete(ctx context.Context, req resource.DeleteReq
 func (r *edgeGatewayResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	defer metrics.New("cloudavenue_edgegateway", r.client.GetOrgName(), metrics.Import)()
 
+	// The import identifier is either the edge gateway name or its URN (or the
+	// bare UUID part of it). Only a name is a valid value for the `name`
+	// attribute, so an identifier that carries a gateway URN is stored in `id`
+	// and `read` fills `name` from the API.
+	switch {
+	case urn.IsEdgeGateway(req.ID):
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), req.ID)...)
+		return
+	case urn.IsUUIDV4(req.ID):
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), urn.Normalize(urn.Gateway, req.ID).String())...)
+		return
+	}
+
 	// Retrieve import Name and save to name attribute
 	resource.ImportStatePassthroughID(ctx, path.Root("name"), req, resp)
 }
@@ -715,6 +728,7 @@ func (r *edgeGatewayResource) read(_ context.Context, planOrState *edgeGatewayRe
 		stateRefreshed.ID.Set(urn.Normalize(urn.Gateway, edgegw.GetID()).String())
 	}
 
+	stateRefreshed.Name.Set(edgegw.GetName())
 	stateRefreshed.Tier0VRFName.Set(edgegw.GetTier0VrfID())
 	stateRefreshed.OwnerName.Set(edgegw.GetOwnerName())
 	stateRefreshed.Description.Set(edgegw.GetDescription())
